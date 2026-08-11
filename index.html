@@ -202,7 +202,7 @@
 
 /* ---- CONFIGURATION SUPABASE (remplacer la clé anon) ---- */
 const SUPABASE_URL = "https://mskjvfjkcfrqafhrlozc.supabase.co";
-const SUPABASE_ANON_KEY = "COLLER_LA_CLE_ANON_ICI";
+const SUPABASE_ANON_KEY = "sb_publishable_TE5o33ek8O3-j_s2XOnceA_NBUssFm0";
 
 const PROFS = {
   dir:"Dirigeant / Gérant", fin:"Finance / Compta", com:"Commercial / Marketing",
@@ -720,7 +720,7 @@ const BADGES = [
 /* ---------- état + cloud ---------- */
 const KEY = "jamesAcademyV1";
 let sb = null, user = null, syncTimer = null, syncStatus = "local"; // local | ok | err
-if(window.supabase && SUPABASE_ANON_KEY.startsWith("eyJ")){
+if(window.supabase && (SUPABASE_ANON_KEY.startsWith("eyJ") || SUPABASE_ANON_KEY.startsWith("sb_publishable_"))){
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }
 let state = load();
