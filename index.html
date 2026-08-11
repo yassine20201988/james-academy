@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17120d">
+<title>JAMES Academy</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#17120d; --bg2:#1f1811; --panel:#261d13; --panel2:#2f2417;
+    --ink:#f3e9dd; --muted:#b09a83; --line:#3d2f1f;
+    --orange:#e8833a; --orange2:#d97757; --cream:#f5e6c8;
+    --green:#5fb87a; --gold:#f0b429; --red:#e06055; --blue:#7aa2e8;
+    --shadow:0 2px 4px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(232,131,58,.10), transparent);}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+
+  .hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  h1{font-size:28px;margin:0;font-weight:800;letter-spacing:-.02em}
+  h1 .hl{color:var(--orange)}
+  .tagline{color:var(--muted);font-size:13.5px;margin:4px 0 0}
+  .syncline{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .syncline .ok{color:var(--green)} .syncline .ko{color:var(--red)}
+
+  .james{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid rgba(232,131,58,.35);
+    border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .james .av{flex:none;width:52px;height:52px;border-radius:14px;background:var(--bg2);border:2px solid var(--orange);
+    display:flex;align-items:center;justify-content:center;font-size:28px}
+  .james .msg{font-size:15px;font-weight:600}
+  .james .sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+  .statbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0 8px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+  .stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .stat .v{font-size:20px;font-weight:750;letter-spacing:-.02em}
+  .stat .v small{font-size:12px;font-weight:500;color:var(--muted)}
+  .stat.rank .v{color:var(--gold)}
+  .stat.streak .v{color:var(--orange)}
+  .stat.pace .v.ahead{color:var(--green)}
+  .stat.pace .v.behind{color:var(--red)}
+
+  .daily{background:linear-gradient(135deg, rgba(232,131,58,.14), rgba(240,180,41,.07)),var(--panel);
+    border:1px solid rgba(240,180,41,.4);border-radius:16px;padding:16px 18px;margin:16px 0;box-shadow:var(--shadow)}
+  .daily h3{margin:0 0 4px;font-size:15px}
+  .daily .dsub{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+
+  .heat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:16px 0;box-shadow:var(--shadow)}
+  .heat h3{margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .heatrow{display:flex;gap:6px;flex-wrap:wrap}
+  .hcell{width:34px}
+  .hbox{height:34px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted)}
+  .hbox.a1{background:rgba(232,131,58,.35);border-color:rgba(232,131,58,.5);color:var(--ink)}
+  .hbox.a2{background:var(--orange);border-color:var(--orange);color:#fff}
+  .hbox.zero{color:var(--red);opacity:.75}
+  .hlbl{font-size:9.5px;color:var(--muted);text-align:center;margin-top:3px}
+
+  .totalbar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0 26px;box-shadow:var(--shadow)}
+  .totalbar .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .track{background:var(--bg2);border-radius:8px;height:14px;overflow:hidden;border:1px solid var(--line)}
+  .fill{height:100%;background:linear-gradient(90deg,var(--orange2),var(--orange));border-radius:8px;transition:width .5s ease}
+
+  .level{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+  .level.done{border-color:rgba(95,184,122,.45)}
+  .lhead{display:flex;align-items:center;gap:14px;padding:15px 16px;cursor:pointer;user-select:none}
+  .lhead:hover{background:var(--panel2)}
+  .lnum{flex:none;width:42px;height:42px;border-radius:12px;background:var(--bg2);border:2px solid var(--orange);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:var(--orange)}
+  .level.done .lnum{border-color:var(--green);color:var(--green)}
+  .linfo{flex:1;min-width:0}
+  .ltitle{font-weight:700;font-size:15.5px}
+  .ltitle .cnt{font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
+  .ldesc{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .lright{flex:none;display:flex;align-items:center;gap:12px}
+  .lpct{font-size:13px;font-weight:700;color:var(--muted);min-width:38px;text-align:right}
+  .level.done .lpct{color:var(--green)}
+  .chev{color:var(--muted);transition:transform .25s;font-size:12px}
+  .level.open .chev{transform:rotate(90deg)}
+  .ltrack{height:5px;background:var(--bg2)}
+  .ltrack .fill{border-radius:0}
+  .lbody{display:none;padding:6px 14px 16px}
+  .level.open .lbody{display:block}
+
+  .task{display:flex;gap:12px;align-items:flex-start;padding:11px 6px;border-bottom:1px solid var(--line)}
+  .task:last-child{border-bottom:none}
+  .task .cb{flex:none;width:24px;height:24px;margin-top:2px;border-radius:8px;border:2px solid var(--muted);
+    background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:transparent;transition:all .15s}
+  .task.done .cb{background:var(--green);border-color:var(--green);color:#fff}
+  .task .tx{flex:1;min-width:0}
+  .task .tt{font-size:14px;font-weight:600}
+  .task.done .tt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(176,154,131,.5)}
+  .task .td{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .task .lvltag{font-size:11px;color:var(--muted)}
+  .task .xp{flex:none;font-size:11px;font-weight:700;color:var(--gold);background:rgba(240,180,41,.12);
+    border:1px solid rgba(240,180,41,.3);padding:2px 8px;border-radius:999px;margin-top:3px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+  .pbtn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+    color:var(--orange);background:rgba(232,131,58,.1);border:1px solid rgba(232,131,58,.35);
+    padding:3px 10px;border-radius:999px;cursor:pointer}
+  .pbtn:hover{background:rgba(232,131,58,.2)}
+  .hbtn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+    color:var(--blue);background:rgba(122,162,232,.1);border:1px solid rgba(122,162,232,.35);
+    padding:3px 10px;border-radius:999px;cursor:pointer}
+  .hbtn:hover{background:rgba(122,162,232,.2)}
+
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:36px 0 14px;font-weight:700}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .badge{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center;opacity:.35;filter:grayscale(1)}
+  .badge.won{opacity:1;filter:none;border-color:rgba(240,180,41,.4)}
+  .badge .bi{font-size:26px}
+  .badge .bn{font-size:12px;font-weight:700;margin-top:6px}
+  .badge .bd{font-size:10.5px;color:var(--muted);margin-top:2px}
+
+  .toolrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:600;
+    padding:8px 14px;border-radius:10px;cursor:pointer}
+  .btn:hover{background:var(--panel2)}
+  .btn.danger{color:var(--red)}
+  .btn.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-size:14px;padding:11px 22px}
+  .btn.primary:hover{filter:brightness(1.08)}
+  footer{margin-top:34px;color:var(--muted);font-size:12px;text-align:center}
+
+  .backup{display:flex;gap:12px;align-items:center;background:rgba(240,180,41,.1);border:1px solid rgba(240,180,41,.4);
+    border-radius:14px;padding:12px 16px;margin:16px 0;font-size:13px}
+  .backup .grow{flex:1}
+
+  .onb{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow);max-width:560px;margin:20px auto}
+  .onb .jrow{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+  .onb .jrow .av{flex:none;width:56px;height:56px;border-radius:16px;background:var(--bg2);border:2px solid var(--orange);
+    display:flex;align-items:center;justify-content:center;font-size:30px}
+  .onb h2{margin:0;text-transform:none;letter-spacing:0;font-size:19px;color:var(--ink)}
+  .onb .intro{font-size:13.5px;color:var(--muted)}
+  .fld{margin-bottom:14px}
+  .fld label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+  .fld input[type=text],.fld input[type=email],.fld input[type=password],.fld select,.fld textarea{width:100%;background:var(--bg2);border:1px solid var(--line);
+    border-radius:10px;color:var(--ink);font-size:14px;padding:10px 12px;font-family:inherit}
+  .fld textarea{min-height:64px;resize:vertical}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--orange);outline-offset:-1px}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .chk{display:flex;gap:8px;align-items:center;font-size:13px;background:var(--bg2);border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;cursor:pointer}
+  .chk input{accent-color:var(--orange)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .authnote{font-size:12px;color:var(--muted);margin-top:12px}
+
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:0}
+  #modal.show{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;max-width:640px;width:100%;
+    max-height:85vh;overflow-y:auto;padding:22px 22px 30px;box-shadow:var(--shadow)}
+  @media(min-width:700px){#modal{align-items:center;padding:20px}.sheet{border-radius:20px}}
+  .sheet .mhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+  .sheet .mtitle{font-size:17px;font-weight:750}
+  .xbtn{flex:none;background:var(--bg2);border:1px solid var(--line);color:var(--muted);width:32px;height:32px;
+    border-radius:10px;cursor:pointer;font-size:14px}
+  .sect{margin-bottom:14px}
+  .sect .sh{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .sect .sh.why{color:var(--gold)}
+  .sect .sh.how{color:var(--blue)}
+  .sect .sh.you{color:var(--green)}
+  .sect .sb{font-size:13.5px}
+  .sect.youbox{background:rgba(95,184,122,.08);border:1px solid rgba(95,184,122,.3);border-radius:12px;padding:12px 14px}
+
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--panel2);border:1px solid var(--orange);color:var(--ink);padding:10px 20px;border-radius:12px;
+    font-size:14px;font-weight:600;box-shadow:var(--shadow);transition:all .3s;pointer-events:none;z-index:70}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .cb,.pbtn,.hbtn,.btn,.lhead,.chk{-webkit-tap-highlight-color:transparent}
+  @media(max-width:520px){
+    .wrap{padding:16px 12px 60px}
+    h1{font-size:23px}
+    .statbar{grid-template-columns:repeat(2,1fr)}
+    .lhead{padding:12px;gap:10px}
+    .lnum{width:36px;height:36px;font-size:15px;border-radius:10px}
+    .task{gap:10px;padding:12px 2px}
+    .task .cb{width:28px;height:28px;font-size:16px}
+    .task .xp{display:none}
+    .checks{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+    .hcell{width:calc((100% - 6px*13)/14)}
+    .hbox{height:26px;font-size:10px;border-radius:6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="modal" onclick="if(event.target===this)closeHelp()"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   JAMES ACADEMY — ton majordome pour maîtriser Claude
+   Version cloud : compte + synchronisation Supabase
+   ========================================================= */
+
+/* ---- CONFIGURATION SUPABASE (remplacer la clé anon) ---- */
+const SUPABASE_URL = "https://mskjvfjkcfrqafhrlozc.supabase.co";
+const SUPABASE_ANON_KEY = "COLLER_LA_CLE_ANON_ICI";
+
+const PROFS = {
+  dir:"Dirigeant / Gérant", fin:"Finance / Compta", com:"Commercial / Marketing",
+  tech:"Technique / Ingénierie", rh:"Ressources humaines", adm:"Administratif / Assistanat",
+  it:"IT / Data", autre:"Autre",
+};
+const AILEVELS = {deb:"Débutant — je découvre", occ:"Occasionnel — quelques essais", reg:"Régulier — chaque semaine", avc:"Avancé — tous les jours"};
+const USAGES = {emails:"✉️ Emails & rédaction", data:"📊 Analyse de données", docs:"📄 Documents & rapports",
+  auto:"⚡ Automatisation", visuel:"🎨 Création visuelle", projet:"📁 Gestion de projet", veille:"🔎 Veille & recherche", code:"💻 Code & outils"};
+const USAGE_LEVELS = {emails:["L2","L6"], data:["L5"], docs:["L4","L2"], auto:["L8","L10"], visuel:["L4"], projet:["L3","L6"], veille:["L1","L10"], code:["L7","L8"]};
+const RYTHMES = {1:"🚶 Tranquille — 1 mission/jour", 2:"🏃 Régulier — 2 missions/jour", 4:"🔥 Intensif — 4 missions/jour"};
+
+const LEVEL_UC = {
+L1:{dir:"Fais résumer le dernier compte-rendu de CODIR et demande les 3 décisions à ne pas oublier.",
+    fin:"Fais résumer une liasse fiscale ou un contrat de prêt de 20 pages : synthèse + points d'attention.",
+    com:"Fais analyser la dernière proposition envoyée à un client et demande comment la rendre plus convaincante.",
+    tech:"Fais résumer une notice technique ou un cahier des charges, avec la liste des exigences critiques.",
+    rh:"Fais résumer 5 CV reçus pour un poste et demande un tableau comparatif des candidats.",
+    adm:"Fais résumer un long échange d'emails en 5 points et une liste d'actions à faire.",
+    it:"Fais expliquer un message d'erreur ou un script existant ligne par ligne.",
+    autre:"Prends le document le plus long de ta semaine et fais-le résumer en 10 points."},
+L2:{dir:"Prompt type : « Tu es mon bras droit. Contexte : [ta société]. Analyse cette situation et donne 3 scénarios avec risques. »",
+    fin:"Prompt type : « Tu es expert-comptable. Analyse ce tableau : écarts vs budget, en tableau, avec seuil d'alerte à 10 %. »",
+    com:"Prompt type : « Tu es directeur commercial. Réécris cet email de relance : direct, 6 lignes max, avec un appel à l'action clair. »",
+    tech:"Prompt type : « Tu es ingénieur méthodes. Rédige le mode opératoire de [tâche] en étapes numérotées avec points de contrôle. »",
+    rh:"Prompt type : « Tu es DRH. Rédige une trame d'entretien annuel : 10 questions, ton bienveillant mais exigeant. »",
+    adm:"Prompt type : « Rédige ce courrier officiel : ton formel, 1 page max, avec les mentions obligatoires. »",
+    it:"Prompt type : « Tu es architecte logiciel. Propose 3 solutions avec avantages/inconvénients en tableau, puis recommande. »",
+    autre:"Reprends ta dernière demande à Claude et ajoute : un rôle, du contexte, un format de sortie. Compare le résultat."},
+L3:{dir:"Crée un Projet « Pilotage » : mets-y tes chiffres clés et tes objectifs de l'année — chaque conversation en tiendra compte.",
+    fin:"Crée un Projet « Compta 2026 » avec ton plan comptable et tes règles internes en connaissances.",
+    com:"Crée un Projet « Ventes » avec tes tarifs, ton argumentaire et 2 propositions déjà gagnées comme modèles.",
+    tech:"Crée un Projet « Bureau d'études » avec tes normes, gammes et modèles de documents techniques.",
+    rh:"Crée un Projet « RH » avec ta convention collective et tes modèles de contrats en connaissances.",
+    adm:"Crée un Projet « Secrétariat » avec tes modèles de courriers et procédures internes.",
+    it:"Crée un CLAUDE.md à la racine de ton dépôt principal : stack, conventions, commandes de build.",
+    autre:"Crée un Projet pour ton activité principale et mets-y 2 documents de référence."},
+L4:{dir:"Fais générer la présentation de tes résultats trimestriels : 8 slides, sobre, orientée décisions.",
+    fin:"Fais transformer ton reporting mensuel en infographie lisible par des non-financiers.",
+    com:"Fais créer une page web de présentation d'une offre, puis décline-la en post LinkedIn + email.",
+    tech:"Fais dessiner le schéma de ton process de production ou un logigramme de dépannage.",
+    rh:"Fais créer un livret d'accueil nouvel embauché : Word structuré + version PDF mise en page.",
+    adm:"Fais créer des modèles de documents à l'identité de l'entreprise : courrier, note interne, compte-rendu.",
+    it:"Fais générer un diagramme d'architecture de ton SI et une doc HTML navigable.",
+    autre:"Choisis un contenu que tu produis souvent et fais-le générer en 2 formats différents."},
+L5:{dir:"Fais construire ton tableau de bord de pilotage : CA, marge, trésorerie, avec alertes visuelles.",
+    fin:"Fais analyser ta balance âgée : clients à risque, top retards, et tableau de relance prêt à l'emploi.",
+    com:"Fais analyser ton pipe commercial : taux de conversion par étape, affaires dormantes, prévision de CA.",
+    tech:"Fais analyser tes données de production : rebuts, pannes récurrentes, temps de cycle anormaux.",
+    rh:"Fais analyser l'absentéisme et le turnover par service, avec tendances sur 12 mois.",
+    adm:"Fais croiser deux listes (ex. commandes vs livraisons) et sortir les écarts en tableau.",
+    it:"Fais analyser des logs ou un export SQL : anomalies, volumétrie, tendances.",
+    autre:"Prends ton plus gros fichier Excel et demande : tendances, anomalies, 3 recommandations."},
+L6:{dir:"Chaque lundi : demande à Claude de scanner ta boîte mail et ton agenda et de te faire le brief de la semaine.",
+    fin:"Connecte ton ERP (Odoo) : demande les factures ouvertes, les échéances à 30 jours, le top fournisseurs.",
+    com:"Fais préparer tes rendez-vous : Claude lit l'historique email du client et te fait la fiche de prep.",
+    tech:"Fais extraire les caractéristiques produit d'un site fournisseur et compare-les en tableau.",
+    rh:"Fais chercher dans tes emails les candidatures reçues cette semaine et crée le tableau de suivi.",
+    adm:"Fais trouver un créneau commun et préparer l'invitation de réunion — tu valides avant envoi.",
+    it:"Explore le registre MCP et branche un connecteur utile à ton équipe (ticketing, monitoring…).",
+    autre:"Choisis ton outil le plus utilisé au quotidien et cherche son connecteur dans le registre MCP."},
+L7:{dir:"Lance 2 agents : un qui analyse tes coûts, un qui analyse tes ventes — puis demande la synthèse croisée.",
+    fin:"Un agent vérifie les factures, un autre les règlements : rapprochement automatique et liste d'écarts.",
+    com:"Lance un agent de recherche par concurrent, en parallèle, puis demande le tableau comparatif.",
+    tech:"Un agent par lot technique : chacun analyse sa partie du dossier, puis synthèse des interfaces.",
+    rh:"Un agent par CV : analyse en parallèle, puis classement croisé selon tes critères.",
+    adm:"Un agent inventorie un dossier, un autre repère les doublons et fichiers obsolètes.",
+    it:"Un agent audite la sécurité, un autre la performance — sur le même dépôt, en parallèle.",
+    autre:"Prends une tâche de recherche large et découpe-la entre 2 agents en parallèle."},
+L8:{dir:"Crée un skill « brief-codir » : il compile chiffres et actualités et sort ta note de synthèse mensuelle.",
+    fin:"Crée un skill « analyse-facture » : tu donnes un PDF, il extrait, vérifie et met au format comptable.",
+    com:"Crée un skill « proposition » : tu donnes le besoin client, il génère le devis structuré à ta charte.",
+    tech:"Crée un skill « rapport-chantier » : photos + notes en vrac → compte-rendu formaté.",
+    rh:"Crée un skill « fiche-de-poste » : intitulé + missions → fiche complète à ton format.",
+    adm:"Crée un skill « courrier » : type de courrier + destinataire → document prêt à signer.",
+    it:"Crée un skill « revue-pr » adapté à tes conventions de code, et versionne-le dans Git.",
+    autre:"Identifie LA tâche que tu répètes chaque semaine et transforme-la en skill."},
+L9:{dir:"Fais l'inventaire : qui dans l'entreprise a accès à quoi via Claude ? Emails, ERP, fichiers.",
+    fin:"Vérifie que les exports comptables et données bancaires ne partent jamais dans un prompt public.",
+    com:"Ton fichier clients est un actif : vérifie quels connecteurs y ont accès et pourquoi.",
+    tech:"Plans et brevets : vérifie ce qui est accessible aux connecteurs et sépare les dossiers sensibles.",
+    rh:"Données salariés = données sensibles : audite quels accès sont ouverts et à quoi.",
+    adm:"Passe en revue les accès aux boîtes mail et agendas partagés depuis Claude.",
+    it:"Configure les permissions Claude Code de ton équipe : allowlist lecture seule + hooks de garde.",
+    autre:"Liste les 3 données les plus sensibles que tu manipules et vérifie comment Claude y accède."},
+L10:{dir:"Ton brief automatique du matin : agenda + emails critiques + 3 priorités, prêt à 7h30 chaque jour.",
+    fin:"Chaque 1er du mois : rapport de clôture pré-rempli automatiquement à partir de l'ERP.",
+    com:"Veille automatique sur tes 3 concurrents + alertes appels d'offres chaque semaine.",
+    tech:"Rapport hebdo de production généré chaque vendredi et déposé dans le dossier partagé.",
+    rh:"Point hebdo automatique : candidatures reçues, entretiens à planifier, échéances contrats.",
+    adm:"Pré-tri automatique des emails chaque matin : urgent / à traiter / info — l'envoi reste manuel.",
+    it:"Pipeline planifié : collecte des métriques, analyse, rapport, notification à l'équipe.",
+    autre:"Choisis un rapport que tu fais chaque semaine et planifie sa génération automatique."},
+};
+
+const LEVELS = [
+{ id:"L1", icon:"💬", title:"Découverte", desc:"Les 3 façons d'utiliser Claude : Chat, Cowork, Code.", xp:10, tasks:[
+ {t:"Pose une vraie question de travail à Claude", d:"Pas un test — une question que tu te poses vraiment aujourd'hui.",
+  w:"Le réflexe Claude se construit sur de vrais besoins, pas des démos.",
+  h:"Ouvre claude.ai ou l'app et écris ta question comme à un collègue expert. Ajoute le contexte utile : secteur, contrainte, objectif."},
+ {t:"Fais résumer un long document (PDF ou Word)", d:"Synthèse en 10 points + points d'attention.",
+  w:"Gain immédiat : 30 pages lues en 30 secondes, sans rien rater d'important.",
+  h:"Glisse le fichier dans la zone de message, puis demande la synthèse et les risques.",
+  p:"Résume ce document en 10 points clés, puis liste 3 questions que je devrais me poser après lecture."},
+ {t:"Lance une session Cowork sur un dossier", d:"Claude explore tes fichiers et t'en fait la carte.",
+  w:"Cowork donne à Claude accès à tes documents : la base de tout travail sur fichiers.",
+  h:"App Claude → Cowork → choisis un dossier → « fais-moi l'inventaire et dis-moi ce qui s'y trouve »."},
+ {t:"Ouvre Claude Code", d:"Terminal ou app desktop : vérifie qu'il démarre.",
+  w:"Claude Code agit directement sur tes fichiers et automatise : c'est le mode le plus puissant.",
+  h:"Ouvre l'app Claude Code (ou tape « claude » dans un terminal) dans le dossier d'un projet, et fais-lui lister les fichiers."},
+ {t:"Fais générer un fichier Excel avec formules", d:"Un tableau de suivi simple suffit.",
+  w:"Claude produit des fichiers réels et fonctionnels, pas seulement du texte.",
+  h:"Décris les colonnes et les calculs attendus, puis ouvre le fichier généré et vérifie les formules.",
+  p:"Crée un fichier Excel de suivi de trésorerie mensuelle : colonnes mois, entrées, sorties, solde cumulé avec formules."},
+ {t:"Interromps Claude et redirige-le", d:"Corrige le tir en cours de route, sans repartir de zéro.",
+  w:"Tu gardes la main à tout moment : corriger tôt évite de tout refaire.",
+  h:"Pendant qu'il travaille, envoie ta correction : « stop, prends plutôt telle direction »."},
+ {t:"Utilise le mode Plan avant une tâche complexe", d:"Le plan d'abord, l'exécution ensuite.",
+  w:"Valider le plan avant l'exécution évite les malentendus coûteux.",
+  h:"Demande « propose-moi d'abord un plan, n'exécute rien avant mon accord » — ou active le mode Plan dans Claude Code."},
+ {t:"Fais une recherche web avec synthèse sourcée", d:"Plus rapide qu'une heure de Google.",
+  w:"Claude cherche, recoupe plusieurs sources et cite ses références.",
+  h:"Demande explicitement une recherche web récente, avec sources et dates.",
+  p:"Recherche les dernières évolutions sur [ton sujet] et fais-moi une synthèse d'une page avec les sources."},
+ {t:"Reprends une conversation précédente", d:"Ton historique est un capital.",
+  w:"Inutile de tout réexpliquer : le contexte d'une session se retrouve.",
+  h:"Ouvre l'historique, retrouve la conversation et écris simplement « on continue »."},
+ {t:"Compare deux modèles sur la même question", d:"Opus vs Sonnet vs Haiku : profondeur vs vitesse.",
+  w:"Choisir le bon modèle, c'est le bon équilibre qualité / vitesse / coût.",
+  h:"Pose la même question en changeant de modèle dans le sélecteur, et compare les réponses."},
+ {t:"Fais créer une page HTML ou un mini-outil", d:"Un outil sur mesure sans être développeur.",
+  w:"Claude construit de vrais petits logiciels adaptés à TON besoin.",
+  h:"Décris l'outil (« une page qui calcule X et affiche Y ») et ouvre le fichier généré dans ton navigateur."},
+ {t:"Explique Claude à un ami en 2 minutes", d:"Le test ultime du niveau 1.",
+  w:"Si tu sais l'expliquer simplement, c'est acquis — et tu recrutes des complices.",
+  h:"Structure : ce que c'est, 3 exemples concrets de TA pratique, comment démarrer. Partage-lui cette app 😉"},
+]},
+{ id:"L2", icon:"✍️", title:"Prompting", desc:"Parler le langage de Claude : contexte, format, itération.", xp:15, tasks:[
+ {t:"Structure un prompt : rôle + contexte + tâche + format", d:"Les 4 ingrédients de base.",
+  w:"Ces 4 éléments font 80 % de la qualité d'une réponse.",
+  h:"Avant d'envoyer, vérifie : qui est Claude ? que sait-il de ta situation ? que doit-il faire ? sous quelle forme ?",
+  p:"Tu es [rôle expert]. Contexte : [ta situation]. Tâche : [ce que tu veux]. Format : [tableau / liste / email...]."},
+ {t:"Impose un format de sortie précis", d:"Tableau, JSON, liste, email prêt à envoyer…",
+  w:"Un format imposé = zéro remise en forme après coup.",
+  h:"Termine ton prompt par « Réponds uniquement sous forme de… ».",
+  p:"Réponds uniquement sous forme de tableau à 3 colonnes : Risque | Probabilité | Action."},
+ {t:"Donne un exemple du résultat attendu", d:"Montre un modèle, Claude le reproduit.",
+  w:"Un bon exemple vaut dix lignes d'explication.",
+  h:"Colle un exemple réussi (un email, un rapport) et dis « fais pareil pour … »."},
+ {t:"Demande à Claude de te poser des questions d'abord", d:"Inverse le jeu.",
+  w:"Sur un sujet flou, ses questions révèlent ce que tu n'avais pas précisé.",
+  h:"Commence par : « avant de répondre, pose-moi 5 questions pour cerner mon besoin ».",
+  p:"Avant de rédiger, pose-moi 5 questions pour bien cerner mon besoin. Ne commence qu'après mes réponses."},
+ {t:"Itère : critique et fais raffiner", d:"« Trop long », « plus concret », « ajoute des chiffres ».",
+  w:"La 3e version est presque toujours bien meilleure que la 1re.",
+  h:"Ne recommence jamais de zéro : dis précisément ce qui ne va pas et demande une révision."},
+ {t:"Dis ce que tu ne veux PAS", d:"Les contraintes négatives sont puissantes.",
+  w:"Interdire le jargon ou les formules creuses transforme le style.",
+  h:"Ajoute une ligne « Interdits : … » à ton prompt.",
+  p:"Rédige cette note. Interdits : jargon, phrases de plus de 20 mots, conditionnel, formules creuses."},
+ {t:"Fais rédiger ton prompt par Claude", d:"Le méta-prompting.",
+  w:"Claude connaît mieux que toi ce qui le fait bien travailler.",
+  h:"Décris ton objectif et demande le prompt idéal, puis fais-le exécuter.",
+  p:"Je veux obtenir [objectif]. Rédige le meilleur prompt possible pour ça, puis exécute-le."},
+ {t:"Découpe une grosse tâche en étapes validées", d:"Étape 1, validation, étape 2…",
+  w:"Valider chaque étape évite de découvrir un contresens à la fin.",
+  h:"Dis : « Étape 1 seulement. Attends ma validation avant la suite. »"},
+ {t:"Fixe des contraintes chiffrées", d:"« 5 lignes max », « exactement 3 options ».",
+  w:"Les chiffres cadrent la réponse mieux que les adjectifs.",
+  h:"Remplace « sois concis » par « 5 lignes maximum », « bref » par « 50 mots »."},
+ {t:"Fais adopter un ton précis", d:"Formel, direct, chaleureux — selon le destinataire.",
+  w:"Le bon ton est la moitié de l'efficacité d'un message.",
+  h:"Nomme le destinataire et l'effet voulu : « pour un banquier, ton rassurant et factuel »."},
+ {t:"Demande 3 variantes et choisis", d:"Générer coûte quelques secondes.",
+  w:"Comparer des options bat toujours la première idée.",
+  h:"« Propose 3 versions différentes : une factuelle, une persuasive, une courte. »"},
+ {t:"Fais améliorer un de tes anciens prompts", d:"Optimise ton existant.",
+  w:"Tes prompts fréquents méritent d'être affûtés une fois pour toutes.",
+  h:"Colle ton prompt habituel et demande : « améliore-le et explique tes changements »."},
+ {t:"Crée un template de prompt réutilisable", d:"Pour un besoin récurrent.",
+  w:"Un template avec des [variables] = qualité constante, effort minimal.",
+  h:"Prends ta tâche la plus fréquente et écris le prompt à trous : [client], [contexte], [objectif]."},
+ {t:"Constitue ta bibliothèque de prompts", d:"Ton capital personnel.",
+  w:"Retrouver un bon prompt en 5 secondes change ta pratique quotidienne.",
+  h:"Un fichier (Notion, Word, notes) avec tes 10 meilleurs prompts, classés par usage."},
+]},
+{ id:"L3", icon:"📁", title:"Projets & Contexte", desc:"Projets claude.ai, instructions, mémoire : ne réexplique plus jamais.", xp:15, tasks:[
+ {t:"Crée ton premier Projet claude.ai", d:"Un espace dédié à un sujet.",
+  w:"Un Projet regroupe conversations, fichiers et instructions : Claude connaît déjà le contexte.",
+  h:"Sur claude.ai → Projets → Nouveau projet → nomme-le d'après un vrai sujet en cours."},
+ {t:"Rédige les instructions du Projet", d:"Écrites une fois, appliquées partout.",
+  w:"Chaque conversation du projet démarre avec tes règles déjà en tête.",
+  h:"Dans le projet → Instructions : ton métier, ton entreprise, tes attentes de format et de ton.",
+  p:"Tu es mon assistant [domaine]. Mon entreprise : [X], secteur [Y]. Réponds en français, de façon concise, avec des tableaux quand c'est chiffré."},
+ {t:"Ajoute des fichiers de connaissance au Projet", d:"Tarifs, process, modèles de référence.",
+  w:"Claude s'appuie dessus à chaque réponse, sans que tu les re-joignes.",
+  h:"Dans le projet → section Connaissances → ajoute 2-3 documents de référence stables."},
+ {t:"Mène 3 conversations dans le même Projet", d:"Constate la différence.",
+  w:"C'est en enchaînant les conversations qu'on mesure le temps gagné.",
+  h:"Crée les conversations DANS le projet et observe tout ce que Claude sait déjà."},
+ {t:"Configure tes instructions personnelles globales", d:"Tes préférences, partout.",
+  w:"Langue, ton, format préféré : réglés une fois pour toutes les conversations.",
+  h:"Réglages → Personnalisation : décris qui tu es et comment tu veux les réponses."},
+ {t:"Teste la mémoire de Claude", d:"« Souviens-toi que… »",
+  w:"Claude peut retenir tes préférences d'une session à l'autre.",
+  h:"Dis « souviens-toi que [préférence] », puis vérifie dans une nouvelle conversation qu'il s'en souvient."},
+ {t:"Crée un CLAUDE.md dans un projet Claude Code", d:"Le contexte permanent du projet.",
+  w:"Ce fichier est lu à chaque session : conventions et objectifs toujours respectés.",
+  h:"À la racine du projet, crée CLAUDE.md : objectif, conventions, commandes utiles, pièges connus."},
+ {t:"Crée un style personnalisé", d:"« Email client » vs « note interne » en un clic.",
+  w:"Basculer de style sans réécrire tes consignes de ton à chaque fois.",
+  h:"Réglages → Styles : crée un style à partir d'un texte dont tu aimes le ton."},
+ {t:"Organise tes conversations", d:"Renomme, range, archive.",
+  w:"Retrouver une analyse d'il y a 3 semaines en 10 secondes, c'est du temps gagné.",
+  h:"Renomme les conversations importantes, range-les dans des projets, archive le reste."},
+ {t:"Duplique un Projet comme modèle", d:"Un bon projet devient un template.",
+  w:"La structure instructions + connaissances se réutilise pour chaque nouveau sujet.",
+  h:"Recrée la même organisation pour un 2e sujet — ou demande à Claude de te générer le squelette."},
+]},
+{ id:"L4", icon:"🎨", title:"Création & Design", desc:"Pages web, présentations, visuels, documents : Claude produit.", xp:15, tasks:[
+ {t:"Fais créer une page web interactive (artifact)", d:"Un mini-site en une demande.",
+  w:"Une page web se partage, s'installe sur un téléphone, et vit au-delà de la conversation.",
+  h:"Décris contenu, sections et style — Claude génère la page, que tu peux publier et partager.",
+  p:"Crée une page web de présentation de [mon activité] : accroche, 3 services, chiffres clés, contact. Style sobre et professionnel."},
+ {t:"Génère une présentation PowerPoint", d:"Donne le plan, récupère le .pptx.",
+  w:"Une présentation propre en 2 minutes au lieu de 2 heures.",
+  h:"Donne le sujet, le nombre de slides et la structure ; précise ton public.",
+  p:"Crée une présentation PowerPoint de 8 slides : [sujet]. Structure : chiffres clés, faits marquants, difficultés, plan d'action."},
+ {t:"Fais rédiger un document Word structuré", d:"Rapport, procédure, note de cadrage.",
+  w:"Un document formaté (titres, sommaire, styles) prêt à diffuser.",
+  h:"Précise le type de document, le destinataire et le niveau de détail ; demande le fichier .docx."},
+ {t:"Crée un visuel avec Canva", d:"Post LinkedIn, bannière, affiche.",
+  w:"Le connecteur Canva produit des visuels à ta charte, sans logiciel de design.",
+  h:"Connecte Canva puis décris le visuel : format, message, ambiance, couleurs."},
+ {t:"Fais lire ou créer une maquette Figma", d:"Du design au concret.",
+  w:"Claude lit une maquette et en décrit la logique — ou en génère une.",
+  h:"Partage un lien Figma et demande une analyse, ou décris l'écran à créer."},
+ {t:"Fais créer une infographie", d:"Des chiffres → un visuel clair.",
+  w:"Une infographie se lit en 10 secondes là où un tableau en demande 60.",
+  h:"Colle tes données et demande une infographie HTML ou SVG lisible.",
+  p:"Transforme ces chiffres en infographie claire et moderne : [colle tes données]."},
+ {t:"Crée un formulaire ou une checklist interactive", d:"Un outil d'équipe simple.",
+  w:"Une checklist interactive fiabilise n'importe quel process récurrent.",
+  h:"Décris les étapes à vérifier et demande une page HTML avec cases à cocher et progression."},
+ {t:"Fais construire un diagramme ou organigramme", d:"Un schéma vaut mille mots.",
+  w:"Process, organisation, flux de décision : la visualisation clarifie tout.",
+  h:"Décris les étapes ou les relations, et demande un diagramme (mermaid ou visuel)."},
+ {t:"Génère un rapport PDF mis en page", d:"Prêt à imprimer ou envoyer.",
+  w:"Un PDF soigné crédibilise ton contenu auprès des destinataires.",
+  h:"Donne le contenu et demande un PDF structuré : couverture, sections, en-têtes."},
+ {t:"Crée un quiz ou un jeu simple", d:"Le meilleur exercice artifact.",
+  w:"Tu comprendras la puissance des artifacts en 5 minutes de jeu.",
+  h:"« Crée un quiz de 10 questions sur [ton domaine] avec score final » — puis partage-le."},
+ {t:"Décline un contenu en 3 formats", d:"Email + post LinkedIn + slide.",
+  w:"Produire une fois, diffuser trois fois : l'IA excelle à décliner.",
+  h:"Donne le texte source et demande les 3 déclinaisons d'un coup, chacune adaptée à son canal."},
+ {t:"Impose ton identité visuelle partout", d:"Couleurs, logo, ton cohérents.",
+  w:"Des documents qui se ressemblent, c'est une marque qui existe.",
+  h:"Décris ta charte (couleurs hex, police, logo, ton) et demande de l'appliquer à chaque création. Mets-la dans un Projet !"},
+]},
+{ id:"L5", icon:"📊", title:"Data & Analyse", desc:"Excel, dashboards, ERP : fais parler tes chiffres.", xp:15, tasks:[
+ {t:"Fais analyser un fichier Excel", d:"Tendances, top/flop, anomalies.",
+  w:"Claude voit dans tes données ce qu'un œil pressé rate.",
+  h:"Glisse le fichier et demande une analyse structurée avec recommandations.",
+  p:"Analyse ce fichier : tendances, top/flop, anomalies, et 3 recommandations concrètes."},
+ {t:"Nettoie un fichier de données sale", d:"Doublons, formats, vides.",
+  w:"Le nettoyage, c'est 80 % du travail data — autant le déléguer.",
+  h:"Donne le fichier et demande un diagnostic qualité, puis la version nettoyée."},
+ {t:"Fais créer des graphiques pertinents", d:"Le bon graphique pour la bonne donnée.",
+  w:"Un graphique bien choisi convainc mieux que dix tableaux.",
+  h:"Donne les données et l'objectif (« montrer l'évolution », « comparer ») — laisse Claude choisir le type."},
+ {t:"Fais construire un dashboard HTML", d:"Tes indicateurs en une page.",
+  w:"Un tableau de bord auto-actualisable au lieu d'un reporting manuel.",
+  h:"Liste tes 5 indicateurs clés et demande une page HTML avec cartes et graphiques."},
+ {t:"Interroge ta base Odoo / ton ERP", d:"Questions en français, réponses chiffrées.",
+  w:"L'accès direct à l'ERP supprime les exports manuels.",
+  h:"Avec le connecteur branché, pose ta question métier en langage naturel.",
+  p:"Liste les 10 dernières factures fournisseurs avec montant et échéance, et signale celles en retard."},
+ {t:"Demande un tableau croisé dynamique", d:"Sans te battre avec Excel.",
+  w:"Le croisement de données répond aux vraies questions : qui, quoi, quand.",
+  h:"« Croise les ventes par commercial et par mois, en tableau, avec totaux. »"},
+ {t:"Extrais les données d'un PDF", d:"Facture, relevé, bon de commande.",
+  w:"Fini la ressaisie manuelle : le PDF devient un tableau exploitable.",
+  h:"Glisse le PDF et demande l'extraction en tableau ou en fichier Excel."},
+ {t:"Compare deux fichiers et trouve les écarts", d:"Rapprochement automatique.",
+  w:"Rapprochements comptables, listes clients : la comparaison automatique fiabilise.",
+  h:"Donne les deux fichiers et la clé de comparaison ; demande la liste des écarts."},
+ {t:"Définis tes 5 KPI et fais-les calculer", d:"Ce qui se mesure s'améliore.",
+  w:"Des indicateurs choisis et suivis, c'est un pilotage objectif.",
+  h:"Demande d'abord : « quels KPI pour mon activité ? », choisis-en 5, fais-les calculer sur tes données."},
+ {t:"Fais une projection simple", d:"Tendance + scénarios.",
+  w:"Trois scénarios (prudent/probable/ambitieux) éclairent toute décision.",
+  h:"Donne l'historique et demande la projection avec hypothèses explicites."},
+ {t:"Automatise un rapport mensuel type", d:"Le même rapport, chaque mois, sans effort.",
+  w:"Un rapport standardisé et généré = régularité garantie.",
+  h:"Fais définir le modèle une fois, puis chaque mois : « génère le rapport avec ces nouvelles données »."},
+ {t:"Fais chasser les anomalies", d:"« Trouve ce qui sort de l'ordinaire. »",
+  w:"Erreurs de saisie, doublons de facturation, valeurs aberrantes : détection systématique.",
+  h:"Donne un jeu de données et demande ce qui est statistiquement anormal, avec explication."},
+]},
+{ id:"L6", icon:"🔌", title:"Outils & Connecteurs", desc:"Emails, agenda, Notion, web : Claude branché sur ton quotidien.", xp:15, tasks:[
+ {t:"Fais l'inventaire de tes connecteurs", d:"Réglages → Connecteurs.",
+  w:"Savoir ce qui est branché, c'est savoir ce que Claude peut faire pour toi.",
+  h:"Ouvre les réglages claude.ai → Connecteurs, active ce qui manque, note ce qui est ouvert."},
+ {t:"Fais chercher un email précis", d:"« Le dernier email de X sur Y. »",
+  w:"Retrouver une info enfouie dans la boîte mail en 10 secondes.",
+  h:"Avec le connecteur email branché, décris l'expéditeur, le sujet ou la période."},
+ {t:"Fais préparer un brouillon d'email", d:"Claude rédige, TOI tu envoies.",
+  w:"Le brouillon fait gagner du temps ; la relecture humaine garde le contrôle.",
+  h:"Décris le destinataire, l'objectif et le ton ; relis toujours avant l'envoi.",
+  p:"Prépare un brouillon de réponse à ce client : ton professionnel, on accepte le délai mais pas la remise supplémentaire."},
+ {t:"Trouve un créneau dans ton agenda", d:"« 1h de libre cette semaine avec X. »",
+  w:"Le jonglage de créneaux est exactement le travail d'un majordome.",
+  h:"Avec le connecteur calendrier, précise durée, participants et contraintes."},
+ {t:"Fais lire puis créer une page Notion", d:"Synthèse, puis création structurée.",
+  w:"Notion devient une mémoire d'équipe que Claude alimente.",
+  h:"Demande la synthèse d'une page existante, puis la création d'un compte-rendu ou d'une fiche projet."},
+ {t:"Fais lire un fichier SharePoint / OneDrive", d:"Sans le télécharger toi-même.",
+  w:"Claude va chercher le document là où il vit.",
+  h:"Nomme le fichier ou décris-le ; Claude le retrouve et le lit."},
+ {t:"Fais naviguer Claude sur un site web", d:"Le navigateur intégré.",
+  w:"Consulter, comparer, vérifier en ligne sans quitter la conversation.",
+  h:"« Va sur [site] et dis-moi [info recherchée] » — Claude navigue et rapporte."},
+ {t:"Extrais des données d'une page web", d:"Tarifs concurrents → tableau.",
+  w:"La veille manuelle devient une extraction structurée.",
+  h:"Donne l'URL et le format voulu : « extrais les prix et caractéristiques en tableau »."},
+ {t:"Explore le registre MCP", d:"Un connecteur pour chaque outil.",
+  w:"Il existe probablement déjà un connecteur pour ton logiciel préféré.",
+  h:"Demande : « cherche dans le registre MCP un connecteur pour [ton outil] »."},
+ {t:"Combine 2 outils dans une tâche", d:"Email → tâche Notion, agenda → rapport…",
+  w:"La vraie puissance : les enchaînements entre outils.",
+  h:"« Lis cet email et crée la tâche correspondante dans Notion avec l'échéance. »"},
+ {t:"Prépare une invitation de réunion complète", d:"Dispo + ordre du jour + brouillon.",
+  w:"Toute la préparation automatisée, la décision d'envoyer reste à toi.",
+  h:"Demande créneau + ordre du jour + invitation ; valide avant l'envoi."},
+ {t:"Remplis ou annote un PDF", d:"Formulaire, contrat à surligner.",
+  w:"Les formalités administratives déléguées à l'assistant.",
+  h:"Glisse le PDF et indique quoi remplir ou quoi surligner."},
+ {t:"Croise recherche web + document interne", d:"Ton offre vs le marché.",
+  w:"Le croisement interne/externe produit les analyses les plus utiles.",
+  h:"« Compare notre offre (fichier joint) aux prix du marché (recherche web), en tableau. »"},
+ {t:"Fais un rapport croisé ERP → Excel", d:"De la donnée brute au fichier final.",
+  w:"Chaîne complète : extraction, analyse, mise en forme — sans ressaisie.",
+  h:"« Extrais [données] d'Odoo et mets-les en forme dans un Excel avec graphiques. »"},
+]},
+{ id:"L7", icon:"🤝", title:"Sous-agents", desc:"Plusieurs Claude en parallèle : déléguer, vérifier, accélérer.", xp:20, tasks:[
+ {t:"Lance un agent Explore sur un dossier", d:"Cartographie déléguée.",
+  w:"L'agent fouille pendant que ta conversation principale reste disponible.",
+  h:"« Utilise un agent pour cartographier ce dossier et me résumer ce qu'il contient. »"},
+ {t:"Lance 2 agents en parallèle", d:"Deux recherches en même temps.",
+  w:"Le travail parallèle divise le temps d'attente.",
+  h:"Donne deux missions indépendantes dans la même demande.",
+  p:"Lance 2 agents en parallèle : un qui analyse le dossier A, un qui analyse le dossier B. Compare leurs conclusions."},
+ {t:"Lance un agent en arrière-plan", d:"Et continue à travailler.",
+  w:"Ne reste jamais à attendre : l'agent te notifie quand il a fini.",
+  h:"Demande un agent en arrière-plan, puis pose une autre question pendant qu'il tourne."},
+ {t:"Donne un prompt 100 % autonome", d:"Tout le contexte dans la mission.",
+  w:"Un agent ne peut pas te poser de questions : la complétude du brief fait le résultat.",
+  h:"Relis ton prompt : contient-il le contexte, le critère de réussite, le format de sortie ?"},
+ {t:"Crée un agent personnalisé", d:".claude/agents/monagent.md",
+  w:"Un spécialiste réutilisable : son rôle, ses outils, son modèle, définis une fois.",
+  h:"Crée un fichier markdown dans .claude/agents/ avec la description du rôle — demande à Claude de te le générer."},
+ {t:"Fais vérifier un agent par un autre", d:"Production, puis critique.",
+  w:"La vérification croisée attrape ce qu'une seule passe rate.",
+  h:"Agent 1 produit le travail ; agent 2 reçoit pour mission de le critiquer sévèrement."},
+ {t:"Utilise l'isolation worktree", d:"Une copie isolée du projet.",
+  w:"L'agent expérimente sans toucher tes fichiers réels.",
+  h:"Demande un agent « en worktree isolé » pour tout essai risqué sur un projet."},
+ {t:"Compare solo vs multi-agents", d:"Chronomètre les deux approches.",
+  w:"Savoir quand les agents valent le coup (et quand non) est une vraie compétence.",
+  h:"Même mission, une fois sans agents, une fois avec : compare durée et qualité."},
+ {t:"Lance un workflow multi-agents", d:"« use a workflow » sur une tâche large.",
+  w:"Pour les audits et recherches exhaustives, l'orchestration structurée excelle.",
+  h:"Sur une tâche large, dis « use a workflow » et observe le déroulement par phases."},
+ {t:"Boss : panel d'agents multi-angles", d:"Un document, plusieurs regards.",
+  w:"Chaque angle (risques, coûts, opportunités) mérite son spécialiste.",
+  h:"Fais analyser un même document par 3 agents avec 3 angles différents, puis demande la synthèse."},
+]},
+{ id:"L8", icon:"🧠", title:"Skills & Automatisation", desc:"Transforme tes process récurrents en compétences réutilisables.", xp:20, tasks:[
+ {t:"Liste les skills disponibles", d:"L'inventaire de ta boîte à outils.",
+  w:"Tu as sûrement déjà des skills installés sans le savoir (plugins inclus).",
+  h:"Demande « quels skills sont disponibles ? » ou tape / pour voir la liste."},
+ {t:"Invoque un skill avec /nom", d:"Ton premier slash command.",
+  w:"Un skill encapsule tout un savoir-faire dans une commande.",
+  h:"Tape /nom-du-skill suivi de ta demande, et observe la différence de méthode."},
+ {t:"Utilise un skill bureautique", d:"pdf, xlsx, pptx, docx.",
+  w:"Ces skills produisent des fichiers de qualité professionnelle.",
+  h:"Demande un fichier Excel ou PowerPoint : le skill s'active et suit les bonnes pratiques du format."},
+ {t:"Crée ton premier skill", d:"Avec le skill-creator.",
+  w:"Chaque process récurrent transformé en skill = du temps gagné à chaque usage.",
+  h:"Décris ton process au skill-creator ; il génère le dossier et le SKILL.md.",
+  p:"/skill-creator : je veux un skill qui génère mon rapport hebdomadaire d'activité à partir de mes notes."},
+ {t:"Passe des arguments à un skill", d:"Un skill, plusieurs usages.",
+  w:"Les arguments rendent un même skill flexible.",
+  h:"« /monskill [argument] » — le skill adapte son comportement à l'argument."},
+ {t:"Crée un skill métier pour TON activité", d:"Analyse de devis, relance client…",
+  w:"C'est là que l'IA devient un avantage concurrentiel personnel.",
+  h:"Choisis LE process que tu répètes chaque semaine et décris-le précisément au skill-creator."},
+ {t:"Modifie un skill existant", d:"Ouvre le SKILL.md et ajuste.",
+  w:"Un skill s'affine avec l'usage, comme une recette.",
+  h:"Ouvre le fichier SKILL.md du skill, ajuste les instructions, reteste."},
+ {t:"Crée une slash command projet", d:".claude/commands/",
+  w:"Un raccourci partagé par toute l'équipe sur un projet.",
+  h:"Crée un fichier markdown dans .claude/commands/ avec les instructions de la commande."},
+ {t:"Crée un skill qui utilise un connecteur", d:"Skill + MCP = automation métier.",
+  w:"Le skill qui interroge ton ERP et formate le résultat, c'est ton rapport en une commande.",
+  h:"Dans les instructions du skill, décris quel connecteur appeler et comment formater la sortie."},
+ {t:"Versionne tes skills dans Git", d:"Tes skills sont du capital.",
+  w:"Sauvegardés et historisés, tes skills survivent aux changements de machine.",
+  h:"Mets ton dossier de skills dans un dépôt Git (ou GitHub privé) et committe à chaque amélioration."},
+ {t:"Partage un skill à un ami", d:"Le test de portabilité.",
+  w:"Un skill qui marche chez un autre est un skill bien écrit.",
+  h:"Envoie le dossier du skill, fais-le installer, et recueille son retour."},
+ {t:"Audite tes skills", d:"Supprime les morts, améliore les vivants.",
+  w:"Une boîte à outils entretenue reste utilisable.",
+  h:"Passe la liste en revue : usage réel, doublons, instructions obsolètes."},
+]},
+{ id:"L9", icon:"🔐", title:"Sécurité", desc:"Permissions, accès, données sensibles : garde le contrôle.", xp:20, tasks:[
+ {t:"Passe en revue tes permissions", d:".claude/settings.json",
+  w:"Savoir exactement ce que Claude peut faire sans te demander.",
+  h:"Ouvre le fichier de settings et fais-toi expliquer chaque règle allow/deny par Claude."},
+ {t:"Comprends les modes de permission", d:"Ask / accept edits / plan.",
+  w:"Le bon mode selon le risque : exploration libre vs modification contrôlée.",
+  h:"Teste les trois modes sur un même projet et note quand chacun est pertinent."},
+ {t:"Crée une allowlist lecture seule", d:"Moins de clics, même sécurité.",
+  w:"Autoriser le non-risqué réduit la friction sans ouvrir de risque.",
+  h:"Ajoute les commandes de lecture (ls, cat, git status…) aux permissions autorisées."},
+ {t:"Fais l'inventaire des accès connecteurs", d:"Qui a accès à quoi ?",
+  w:"Emails, fichiers, ERP : chaque accès ouvert doit être justifié.",
+  h:"Liste tes connecteurs actifs et note pour chacun : quelles données, quel usage réel."},
+ {t:"Révoque un accès inutilisé", d:"Une surface de risque en moins.",
+  w:"Le connecteur oublié est le maillon faible classique.",
+  h:"Dans les réglages connecteurs, déconnecte ce que tu n'utilises plus."},
+ {t:"Jamais de secrets dans un prompt", d:"Clés API, mots de passe.",
+  w:"Un secret collé dans le chat peut se retrouver là où tu ne veux pas.",
+  h:"Utilise des variables d'environnement ou un gestionnaire de mots de passe ; jamais le texte en clair."},
+ {t:"Comprends l'injection de prompt", d:"Données ≠ instructions.",
+  w:"Un email ou une page web peut contenir des instructions piégées pour l'IA.",
+  h:"Le principe : ce que Claude LIT ne doit jamais devenir un ORDRE. Vérifie qu'il te signale ce genre de contenu.",
+  p:"Explique-moi l'injection de prompt avec 3 exemples concrets dans mon contexte (emails, pages web, documents fournisseurs)."},
+ {t:"Vérifie avant toute action irréversible", d:"Envoi, suppression, achat.",
+  w:"La relecture humaine est la dernière barrière — ne la saute jamais.",
+  h:"Prends l'habitude : Claude prépare, tu relis, tu confirmes. Jamais d'envoi automatique."},
+ {t:"Sépare les contextes pro et perso", d:"Comptes et projets distincts.",
+  w:"Le cloisonnement évite les fuites de contexte entre les deux mondes.",
+  h:"Projets séparés, connecteurs séparés, et si possible profils séparés."},
+ {t:"Boss : fais auditer ton setup", d:"Par Claude lui-même.",
+  w:"Un audit externe (même par l'IA) révèle les angles morts.",
+  h:"« Analyse ma configuration Claude et identifie mes 5 principaux risques de sécurité, avec correctifs. »"},
+]},
+{ id:"L10", icon:"⚡", title:"Autonomie", desc:"Claude travaille sans toi : planification, boucles, pipelines.", xp:25, tasks:[
+ {t:"Lance une tâche de fond", d:"Longue durée, sans surveillance.",
+  w:"Ton temps d'attente devient du temps de travail.",
+  h:"Demande une tâche longue « en arrière-plan » et continue autre chose ; tu seras notifié."},
+ {t:"Crée ta première tâche planifiée", d:"Quotidienne ou hebdomadaire.",
+  w:"Une action récurrente qui s'exécute sans toi, c'est le début de l'autonomie.",
+  h:"Demande : « crée une tâche planifiée qui [action] chaque [fréquence] à [heure] »."},
+ {t:"Mets en place ton brief matinal", d:"Emails + agenda + priorités, à 7h30.",
+  w:"Commencer la journée avec la synthèse déjà prête change tout.",
+  h:"Planifie une tâche quotidienne qui compile emails importants, réunions et priorités.",
+  p:"Crée une tâche planifiée chaque matin à 7h30 : synthèse de mes emails non lus importants, mes réunions du jour, et 3 priorités suggérées."},
+ {t:"Utilise /loop pour surveiller", d:"« Vérifie toutes les 10 min si… »",
+  w:"La surveillance répétitive est le travail idéal à déléguer.",
+  h:"« /loop 10m vérifie [condition] et préviens-moi quand c'est bon. »"},
+ {t:"Fais dérouler une checklist en autonomie", d:"5 sous-tâches enchaînées.",
+  w:"Constater que Claude enchaîne seul des étapes ouvre de nouvelles délégations.",
+  h:"Donne une liste numérotée de sous-tâches et demande de tout dérouler sans t'interrompre."},
+ {t:"Crée une routine hebdo de reporting", d:"Chaque vendredi, le rapport tombe.",
+  w:"La régularité automatisée bat la discipline manuelle.",
+  h:"Planifie : génération du rapport + dépôt au bon endroit, chaque semaine."},
+ {t:"Construis un pipeline complet", d:"Collecte → analyse → rapport → brouillon d'email.",
+  w:"L'enchaînement de bout en bout, c'est une demi-journée gagnée par cycle.",
+  h:"Décris la chaîne entière dans une seule mission et fais-la exécuter étape par étape."},
+ {t:"Mets en place une veille automatique", d:"Concurrents, réglementation, marché.",
+  w:"L'information vient à toi, déjà synthétisée.",
+  h:"Planifie une recherche récurrente sur tes sujets avec synthèse des nouveautés uniquement."},
+ {t:"Reçois une notification de fin de tâche", d:"Ton téléphone te prévient.",
+  w:"Tu peux lancer et partir : la boucle est bouclée.",
+  h:"Sur une tâche longue, demande une notification à la fin."},
+ {t:"Un agent planifié qui pré-trie tes emails", d:"Urgent / à traiter / info.",
+  w:"Le tri du matin fait par le majordome — l'envoi reste toujours manuel.",
+  h:"Planifie un agent qui étiquette et priorise ; garde l'envoi et les réponses pour toi."},
+ {t:"Mesure le temps gagné chaque semaine", d:"Ton ROI personnel.",
+  w:"Mesurer motive, et révèle où automatiser ensuite.",
+  h:"Note chaque semaine les heures économisées et la tâche la plus rentable."},
+ {t:"Boss final : une journée entièrement assistée", d:"Du brief du matin au bilan du soir. 🏆",
+  w:"L'examen final : orchestrer tout ce que tu as appris sur une vraie journée.",
+  h:"Planifie : brief matinal, préparation des réunions, tâches de fond l'après-midi, bilan du soir. Raconte ta journée à un ami — et défie-le sur cette app."},
+]},
+];
+
+const RANKS = [[0,"Novice"],[150,"Apprenti"],[400,"Pratiquant"],[800,"Confirmé"],[1300,"Expert"],[1900,"Maître Claude 🏆"]];
+const BADGES = [
+ {id:"first", icon:"🌱", name:"Premier pas", desc:"Première mission accomplie", test:s=>s.doneCount>=1},
+ {id:"defi1", icon:"🎯", name:"Premier défi", desc:"Un défi du jour complété", test:s=>s.challengesDone>=1},
+ {id:"defi5", icon:"🏹", name:"5 défis", desc:"5 défis du jour complétés", test:s=>s.challengesDone>=5},
+ {id:"defi15", icon:"🎖️", name:"15 défis", desc:"15 défis du jour complétés", test:s=>s.challengesDone>=15},
+ {id:"streak3", icon:"🔥", name:"3 jours", desc:"Série de 3 jours", test:s=>s.streak>=3},
+ {id:"streak7", icon:"🌋", name:"Semaine de feu", desc:"Série de 7 jours", test:s=>s.streak>=7},
+ {id:"streak14", icon:"☄️", name:"Quinzaine", desc:"Série de 14 jours", test:s=>s.streak>=14},
+ {id:"half", icon:"⛰️", name:"Mi-parcours", desc:"La moitié des missions", test:s=>s.doneCount>=Math.ceil(s.total/2)},
+ {id:"l1", icon:"💬", name:"Découverte", desc:"Niveau 1 terminé", test:s=>s.levelDone.L1},
+ {id:"l2", icon:"✍️", name:"Prompting", desc:"Niveau 2 terminé", test:s=>s.levelDone.L2},
+ {id:"l3", icon:"📁", name:"Projets", desc:"Niveau 3 terminé", test:s=>s.levelDone.L3},
+ {id:"l4", icon:"🎨", name:"Création", desc:"Niveau 4 terminé", test:s=>s.levelDone.L4},
+ {id:"l5", icon:"📊", name:"Data", desc:"Niveau 5 terminé", test:s=>s.levelDone.L5},
+ {id:"l6", icon:"🔌", name:"Connecté", desc:"Niveau 6 terminé", test:s=>s.levelDone.L6},
+ {id:"l7", icon:"🤝", name:"Chef d'orchestre", desc:"Niveau 7 terminé", test:s=>s.levelDone.L7},
+ {id:"l8", icon:"🧠", name:"Artisan", desc:"Niveau 8 terminé", test:s=>s.levelDone.L8},
+ {id:"l9", icon:"🔐", name:"Gardien", desc:"Niveau 9 terminé", test:s=>s.levelDone.L9},
+ {id:"l10", icon:"⚡", name:"Autonome", desc:"Niveau 10 terminé", test:s=>s.levelDone.L10},
+ {id:"all", icon:"👑", name:"Maître Claude", desc:"100 % des missions !", test:s=>s.doneCount>=s.total},
+];
+
+/* ---------- état + cloud ---------- */
+const KEY = "jamesAcademyV1";
+let sb = null, user = null, syncTimer = null, syncStatus = "local"; // local | ok | err
+if(window.supabase && SUPABASE_ANON_KEY.startsWith("eyJ")){
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+let state = load();
+function freshState(){ return {profile:null, done:{}, days:{}, open:{L1:true}, challenges:{}, bonusDays:{}, lastBackup:null, backupSnooze:null, start:null, ownerId:null, guest:false}; }
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.done) return Object.assign(freshState(), s); }catch(e){}
+  return freshState();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} scheduleSync(); }
+
+function mergeStates(local, remote){
+  if(!remote) return local;
+  const m = JSON.parse(JSON.stringify(remote));
+  m.done = Object.assign({}, remote.done||{}, local.done||{});
+  m.days = Object.assign({}, remote.days||{});
+  for(const [k,v] of Object.entries(local.days||{})) m.days[k] = Math.max(m.days[k]||0, v);
+  m.challenges = Object.assign({}, local.challenges||{}, remote.challenges||{});
+  m.bonusDays = Object.assign({}, remote.bonusDays||{}, local.bonusDays||{});
+  m.profile = remote.profile || local.profile || null;
+  const starts = [local.start, remote.start].filter(Boolean).sort();
+  m.start = starts[0] || null;
+  m.open = local.open || m.open || {L1:true};
+  m.lastBackup = Math.max(local.lastBackup||0, remote.lastBackup||0) || null;
+  return m;
+}
+function scheduleSync(){
+  if(!sb || !user) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(pushState, 1200);
+}
+async function pushState(){
+  if(!sb || !user) return;
+  try{
+    const payload = JSON.parse(JSON.stringify(state)); payload.guest = false;
+    const {error} = await sb.from("profiles").upsert({id:user.id, data:payload, updated_at:new Date().toISOString()});
+    syncStatus = error ? "err" : "ok";
+  }catch(e){ syncStatus = "err"; }
+  updateSyncBadge();
+}
+async function pullAndMerge(){
+  try{
+    const {data, error} = await sb.from("profiles").select("data").eq("id", user.id).maybeSingle();
+    if(!error && data && data.data){ state = mergeStates(state, data.data); }
+    state.ownerId = user.id; state.guest = false;
+    localStorage.setItem(KEY, JSON.stringify(state));
+    syncStatus = error ? "err" : "ok";
+    await pushState();
+  }catch(e){ syncStatus = "err"; }
+}
+function updateSyncBadge(){
+  const el = document.getElementById("syncbadge");
+  if(!el) return;
+  if(user) el.innerHTML = syncStatus==="ok" ? '<span class="ok">☁️ Synchronisé</span> · '+esc(user.email)
+    : syncStatus==="err" ? '<span class="ko">⚠️ Sync en attente</span> · '+esc(user.email)
+    : '☁️ '+esc(user.email);
+  else el.textContent = "📱 Mode local (sans compte)";
+}
+
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function todayStr(){ return iso(new Date()); }
+function yesterdayStr(){ const d=new Date(); d.setDate(d.getDate()-1); return iso(d); }
+function daysSinceStart(){
+  if(!state.start) return 0;
+  const s = new Date(state.start+"T00:00:00");
+  return Math.max(0, Math.floor((new Date() - s)/86400000));
+}
+function computeStreak(){
+  const set = new Set(Object.keys(state.days||{})); if(!set.size) return 0;
+  let d = new Date(), streak = 0;
+  if(!set.has(iso(d))) d.setDate(d.getDate()-1);
+  while(set.has(iso(d))){ streak++; d.setDate(d.getDate()-1); }
+  return streak;
+}
+function stats(){
+  let total=0, doneCount=0, xp=0; const levelDone={};
+  for(const L of LEVELS){
+    let ld=0;
+    L.tasks.forEach((_,i)=>{ total++; if(state.done[L.id+":"+i]){ doneCount++; ld++; xp+=L.xp; } });
+    levelDone[L.id] = (ld===L.tasks.length);
+  }
+  const challengesDone = Object.keys(state.bonusDays||{}).length;
+  xp += challengesDone*25;
+  return {total, doneCount, xp, levelDone, streak:computeStreak(), challengesDone};
+}
+function rankFor(xp){ let r=RANKS[0][1]; for(const [min,name] of RANKS) if(xp>=min) r=name; return r; }
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function pickChallenges(){
+  const t = todayStr();
+  if(state.challenges[t]) return state.challenges[t];
+  const pref = new Set();
+  ((state.profile&&state.profile.usages)||[]).forEach(u=>(USAGE_LEVELS[u]||[]).forEach(l=>pref.add(l)));
+  const rem = [];
+  LEVELS.forEach((L,li)=>L.tasks.forEach((T,i)=>{
+    const k=L.id+":"+i;
+    if(!state.done[k]) rem.push({k, score: li - (pref.has(L.id)?1.5:0)});
+  }));
+  if(!rem.length){ state.challenges[t]=[]; save(); return []; }
+  rem.sort((a,b)=>a.score-b.score);
+  const pool = rem.slice(0, Math.min(12, rem.length));
+  let seed=0; for(const c of t) seed=(seed*31+c.charCodeAt(0))>>>0;
+  const rnd=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  const picked = pool.slice(0,3).map(x=>x.k);
+  state.challenges[t]=picked; save();
+  return picked;
+}
+function findTask(k){
+  const [lid,idx] = k.split(":");
+  const L = LEVELS.find(x=>x.id===lid);
+  return L ? {L, T:L.tasks[+idx], idx:+idx} : null;
+}
+
+function jamesMessage(s){
+  const p = state.profile;
+  const h = new Date().getHours();
+  const salut = (h>=18||h<5) ? "Bonsoir" : "Bonjour";
+  const t = todayStr();
+  const todayCount = state.days[t]||0;
+  const yCount = state.days[yesterdayStr()]||0;
+  const elapsed = daysSinceStart();
+  const perDay = (p&&p.rythme)||1;
+  const expected = Math.min(s.total, (elapsed+1)*perDay);
+  const delta = s.doneCount - expected;
+  let m = salut+" "+esc(p.prenom)+" ";
+  if(s.doneCount===0) m += "👋 — prêt pour ta première mission ? Le défi du jour t'attend juste en dessous.";
+  else if(s.doneCount>=s.total) m += "👑 — parcours terminé. Chapeau bas. Mon travail ici est fait… presque : partage l'app à un ami !";
+  else if(todayCount>=perDay) m += "👏 — tu as bien avancé aujourd'hui ("+todayCount+" mission"+(todayCount>1?"s":"")+"). "+(delta>=2?"Et tu as "+delta+" missions d'avance 🚀":"Continue comme ça.");
+  else if(delta>=2) m += "🚀 — tu as "+delta+" missions d'avance sur ton rythme. Le défi du jour est là si tu veux creuser l'écart.";
+  else if(delta<=-2) m += "💪 — tu as "+(-delta)+" missions de retard sur ton objectif."+(yCount===0?" Hier : aucune activité.":"")+" Le défi du jour est le meilleur moyen de rattraper.";
+  else if(yCount===0 && elapsed>0) m += "😉 — rien coché hier. Une mission aujourd'hui et la machine repart.";
+  else m += "👌 — tu es dans le rythme. Le défi du jour t'attend.";
+  return {m, delta, perDay, expected};
+}
+
+/* ---------- rendu ---------- */
+const app = document.getElementById("app");
+
+function renderLogin(){
+  app.innerHTML = `
+  <div class="hero"><div><h1>JAMES <span class="hl">Academy</span></h1>
+    <div class="tagline">Ton majordome personnel pour maîtriser Claude — moins de théorie, plus de pratique.</div></div></div>
+  <div class="onb">
+    <div class="jrow"><div class="av">🎩</div><div>
+      <h2>Bienvenue, je suis James.</h2>
+      <div class="intro">Crée ton compte (ou connecte-toi) : ta progression te suivra sur tous tes appareils — téléphone, tablette, ordinateur.</div>
+    </div></div>
+    <div class="fld"><label>Email</label><input type="email" id="a-email" placeholder="ton@email.com" autocomplete="email"></div>
+    <div class="fld"><label>Mot de passe</label><input type="password" id="a-pass" placeholder="6 caractères minimum" autocomplete="current-password"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" onclick="signIn()">Se connecter</button>
+      <button class="btn" onclick="signUp()">Créer mon compte</button>
+    </div>
+    <div class="authnote">Ton email ne sert qu'à retrouver ta progression. Aucune publicité, aucune revente — c'est une app entre amis.
+    <br><br><a href="#" style="color:var(--muted)" onclick="guestMode();return false">Continuer sans compte (mode local, non synchronisé)</a></div>
+  </div>`;
+  window.scrollTo(0,0);
+}
+
+window.signUp = async () => {
+  const email = document.getElementById("a-email").value.trim();
+  const pass = document.getElementById("a-pass").value;
+  if(!email || pass.length<6){ toast("Email + mot de passe (6 caractères min.)"); return; }
+  const {data, error} = await sb.auth.signUp({email, password:pass});
+  if(error){ toast("Erreur : "+error.message); return; }
+  if(data.session){ user = data.user; await pullAndMerge(); renderAll(); toast("Compte créé 🎉"); }
+  else toast("Vérifie ta boîte mail pour confirmer ton adresse ✉️");
+};
+window.signIn = async () => {
+  const email = document.getElementById("a-email").value.trim();
+  const pass = document.getElementById("a-pass").value;
+  if(!email || !pass){ toast("Email et mot de passe requis"); return; }
+  const {data, error} = await sb.auth.signInWithPassword({email, password:pass});
+  if(error){ toast("Erreur : "+error.message); return; }
+  user = data.user;
+  if(state.ownerId && state.ownerId !== user.id) state = freshState();
+  await pullAndMerge(); renderAll();
+};
+window.signOutUser = async () => {
+  if(sb) await sb.auth.signOut();
+  user = null; state = freshState(); localStorage.removeItem(KEY);
+  renderAll();
+};
+window.guestMode = () => { state.guest = true; save(); renderAll(); };
+
+function renderOnboarding(){
+  const p = state.profile || {};
+  const isEdit = !!state.profile;
+  app.innerHTML = `
+  <div class="hero"><div><h1>JAMES <span class="hl">Academy</span></h1>
+    <div class="tagline">Ton majordome personnel pour maîtriser Claude — moins de théorie, plus de pratique.</div></div></div>
+  <div class="onb">
+    <div class="jrow"><div class="av">🎩</div><div>
+      <h2>${isEdit?"Ton profil":"Enchanté, je suis James."}</h2>
+      <div class="intro">${isEdit?"Mets à jour tes informations — j'adapte mes conseils en conséquence.":"Je vais t'accompagner mission après mission. Dis-m'en un peu plus sur toi pour que je te propose des exemples adaptés à TON métier."}</div>
+    </div></div>
+    <div class="grid2">
+      <div class="fld"><label>Prénom *</label><input type="text" id="f-prenom" value="${esc(p.prenom||"")}" placeholder="Yassine"></div>
+      <div class="fld"><label>Nom</label><input type="text" id="f-nom" value="${esc(p.nom||"")}" placeholder="(optionnel)"></div>
+    </div>
+    <div class="fld"><label>Profession</label><select id="f-prof">
+      ${Object.entries(PROFS).map(([k,v])=>`<option value="${k}" ${p.prof===k?"selected":""}>${v}</option>`).join("")}
+    </select></div>
+    <div class="fld"><label>Précise ton métier (optionnel)</label><input type="text" id="f-metier" value="${esc(p.metier||"")}" placeholder="Ex. gérant PME hydraulique, DAF, chargé d'affaires…"></div>
+    <div class="fld"><label>Ton usage actuel de l'IA</label><select id="f-ailevel">
+      ${Object.entries(AILEVELS).map(([k,v])=>`<option value="${k}" ${p.ailevel===k?"selected":""}>${v}</option>`).join("")}
+    </select></div>
+    <div class="fld"><label>Ce que tu veux faire avec Claude (plusieurs choix)</label>
+      <div class="checks">${Object.entries(USAGES).map(([k,v])=>`
+        <label class="chk"><input type="checkbox" name="usage" value="${k}" ${(p.usages||[]).includes(k)?"checked":""}> ${v}</label>`).join("")}
+      </div></div>
+    <div class="fld"><label>Ton rythme</label><select id="f-rythme">
+      ${Object.entries(RYTHMES).map(([k,v])=>`<option value="${k}" ${String(p.rythme||2)===k?"selected":""}>${v}</option>`).join("")}
+    </select></div>
+    <div class="fld"><label>Ton objectif en une phrase (optionnel)</label><textarea id="f-objectif" placeholder="Ex. gagner 5h par semaine sur l'administratif">${esc(p.objectif||"")}</textarea></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" onclick="saveProfile()">${isEdit?"Enregistrer":"C'est parti 🚀"}</button>
+      ${isEdit?'<button class="btn" onclick="renderAll()">Annuler</button>':""}
+    </div>
+  </div>
+  <footer>${user?"☁️ Compte : "+esc(user.email):"📱 Mode local"}</footer>`;
+  window.scrollTo(0,0);
+}
+
+window.saveProfile = () => {
+  const prenom = document.getElementById("f-prenom").value.trim();
+  if(!prenom){ toast("Il me faut au moins ton prénom 🙂"); document.getElementById("f-prenom").focus(); return; }
+  const usages = Array.from(document.querySelectorAll('input[name=usage]:checked')).map(x=>x.value);
+  const isNew = !state.profile;
+  state.profile = {
+    prenom, nom:document.getElementById("f-nom").value.trim(),
+    prof:document.getElementById("f-prof").value,
+    metier:document.getElementById("f-metier").value.trim(),
+    ailevel:document.getElementById("f-ailevel").value,
+    usages, rythme:+document.getElementById("f-rythme").value,
+    objectif:document.getElementById("f-objectif").value.trim(),
+  };
+  if(isNew) state.start = todayStr();
+  save(); renderAll();
+  if(isNew) toast("Bienvenue "+prenom+" 👋 James est à ton service.");
+  else toast("Profil mis à jour ✅");
+};
+
+function heatmapHTML(){
+  const cells = [];
+  const DN = ["D","L","M","M","J","V","S"];
+  for(let i=13;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = iso(d), n = state.days[key]||0;
+    const started = state.start && key >= state.start;
+    const cls = n>=3?"a2":n>=1?"a1":(started && i>0 ? "zero":"");
+    cells.push(`<div class="hcell"><div class="hbox ${cls}" title="${key} : ${n} mission(s)">${n>0?n:(started&&i>0?"·":"")}</div><div class="hlbl">${i===0?"auj.":DN[d.getDay()]}</div></div>`);
+  }
+  return cells.join("");
+}
+
+function taskRowHTML(L, T, i, opts){
+  const k = L.id+":"+i, dn = !!state.done[k];
+  const tag = opts && opts.showLevel ? `<div class="lvltag">${L.icon} Niveau ${LEVELS.indexOf(L)+1} · ${esc(L.title)}</div>` : "";
+  return `<div class="task ${dn?'done':''}">
+    <div class="cb" onclick="toggleTask('${k}')">✓</div>
+    <div class="tx">${tag}
+      <div class="tt">${esc(T.t)}</div>
+      <div class="td">${esc(T.d)}</div>
+      <div class="btnrow">
+        <span class="hbtn" onclick="openHelp('${k}')">🤔 Je ne sais pas faire</span>
+        ${T.p?`<span class="pbtn" onclick="copyPrompt(this)" data-p="${esc(T.p)}">📋 Copier le prompt</span>`:""}
+      </div>
+    </div>
+    <div class="xp">+${L.xp} XP</div>
+  </div>`;
+}
+
+function renderMain(){
+  const s = stats();
+  const jm = jamesMessage(s);
+  const pct = Math.round(100*s.doneCount/s.total);
+  const wonBadges = BADGES.filter(b=>b.test(s));
+  const t = todayStr();
+  const ch = pickChallenges();
+  const chDoneN = ch.filter(k=>state.done[k]).length;
+  const needBackup = !user && s.doneCount>0 && state.backupSnooze!==t &&
+    (!state.lastBackup || (Date.now()-state.lastBackup) > 5*86400000);
+  const paceTxt = jm.delta>=2 ? "+"+jm.delta+" 🚀" : jm.delta<=-2 ? jm.delta+" ⏳" : "OK 👌";
+  const paceCls = jm.delta>=2 ? "ahead" : jm.delta<=-2 ? "behind" : "";
+
+  app.innerHTML = `
+  <div class="hero">
+    <div><h1>JAMES <span class="hl">Academy</span></h1>
+      <div class="tagline">Ton majordome pour maîtriser Claude · ${s.total} missions · 10 niveaux</div>
+      <div class="syncline" id="syncbadge"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="renderOnboarding()">⚙️ Mon profil</button>
+      ${user?'<button class="btn" onclick="signOutUser()">Déconnexion</button>':(sb?'<button class="btn" onclick="leaveGuest()">☁️ Créer un compte</button>':"")}
+    </div>
+  </div>
+
+  <div class="james"><div class="av">🎩</div><div>
+    <div class="msg">${jm.m}</div>
+    <div class="sub">Rythme choisi : ${jm.perDay} mission${jm.perDay>1?"s":""}/jour · attendu à ce jour : ${jm.expected} · fait : ${s.doneCount}</div>
+  </div></div>
+
+  ${needBackup?`<div class="backup"><div>💾</div><div class="grow">Mode local : pense à sauvegarder ta progression — ${state.lastBackup?"dernière sauvegarde il y a "+Math.floor((Date.now()-state.lastBackup)/86400000)+" jours":"aucune sauvegarde pour l'instant"}. Ou crée un compte pour la synchronisation automatique.</div>
+    <button class="btn" onclick="exportProgress()">Sauvegarder</button>
+    <button class="btn" onclick="snoozeBackup()">Plus tard</button></div>`:""}
+
+  <div class="statbar">
+    <div class="stat"><div class="k">XP</div><div class="v">${s.xp}</div></div>
+    <div class="stat rank"><div class="k">Rang</div><div class="v">${rankFor(s.xp)}</div></div>
+    <div class="stat streak"><div class="k">Série</div><div class="v">${s.streak>0?"🔥 ":""}${s.streak} <small>j</small></div></div>
+    <div class="stat pace"><div class="k">Rythme</div><div class="v ${paceCls}">${paceTxt}</div></div>
+    <div class="stat"><div class="k">Missions</div><div class="v">${s.doneCount} <small>/ ${s.total}</small></div></div>
+    <div class="stat"><div class="k">Badges</div><div class="v">${wonBadges.length} <small>/ ${BADGES.length}</small></div></div>
+  </div>
+
+  ${ch.length?`<div class="daily">
+    <h3>🎯 Défis du jour ${chDoneN}/${ch.length} ${state.bonusDays[t]?"— réussi ! +25 XP 🎉":"<span style='color:var(--gold)'>· bonus +25 XP si tu finis les "+ch.length+"</span>"}</h3>
+    <div class="dsub">Choisis par James selon ton profil. Nouveaux défis chaque jour.</div>
+    ${ch.map(k=>{const f=findTask(k); return f?taskRowHTML(f.L,f.T,f.idx,{showLevel:true}):"";}).join("")}
+  </div>`:""}
+
+  <div class="heat"><h3>Activité des 14 derniers jours</h3><div class="heatrow">${heatmapHTML()}</div></div>
+
+  <div class="totalbar">
+    <div class="row"><span>${pct>=100?"👑 Parcours terminé !":"Progression globale"}</span><span>${pct} %</span></div>
+    <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+  </div>
+
+  ${LEVELS.map((L,li)=>{
+    const done = L.tasks.filter((_,i)=>state.done[L.id+":"+i]).length;
+    const lpct = Math.round(100*done/L.tasks.length);
+    const isDone = done===L.tasks.length;
+    const open = !!state.open[L.id];
+    return `<div class="level ${isDone?'done':''} ${open?'open':''}">
+      <div class="lhead" onclick="toggleLevel('${L.id}')">
+        <div class="lnum">${isDone?'✓':li+1}</div>
+        <div class="linfo">
+          <div class="ltitle">${L.icon} ${esc(L.title)} <span class="cnt">${done}/${L.tasks.length} · ${L.xp} XP/mission</span></div>
+          <div class="ldesc">${esc(L.desc)}</div>
+        </div>
+        <div class="lright"><div class="lpct">${lpct}%</div><div class="chev">▶</div></div>
+      </div>
+      <div class="ltrack"><div class="fill" style="width:${lpct}%"></div></div>
+      <div class="lbody">${L.tasks.map((T,i)=>taskRowHTML(L,T,i)).join("")}</div>
+    </div>`;
+  }).join("")}
+
+  <h2>🏅 Badges</h2>
+  <div class="badges">${BADGES.map(b=>{
+    const won = b.test(s);
+    return `<div class="badge ${won?'won':''}"><div class="bi">${b.icon}</div><div class="bn">${esc(b.name)}</div><div class="bd">${esc(b.desc)}</div></div>`;
+  }).join("")}</div>
+
+  <div class="toolrow">
+    <button class="btn" onclick="exportProgress()">⬇️ Exporter ma progression</button>
+    <button class="btn" onclick="document.getElementById('importfile').click()">⬆️ Restaurer</button>
+    <input type="file" id="importfile" accept=".json" style="display:none" onchange="importProgress(event)">
+    <button class="btn danger" onclick="resetProgress()">🗑️ Tout réinitialiser</button>
+  </div>
+
+  <footer>${user?"☁️ Ta progression est synchronisée automatiquement sur tous tes appareils (compte "+esc(user.email)+").":"📱 Mode local : la progression reste sur cet appareil. Crée un compte pour la retrouver partout."}</footer>`;
+  updateSyncBadge();
+}
+
+window.leaveGuest = () => { state.guest = false; save(); renderAll(); };
+
+function renderAll(){
+  if(sb && !user && !state.guest){ renderLogin(); return; }
+  if(!state.profile) renderOnboarding(); else renderMain();
+}
+window.renderAll = renderAll;
+window.renderOnboarding = renderOnboarding;
+
+window.openHelp = k => {
+  const f = findTask(k); if(!f) return;
+  const p = state.profile||{};
+  const prof = p.prof||"autre";
+  const uc = (LEVEL_UC[f.L.id]||{})[prof] || (LEVEL_UC[f.L.id]||{}).autre || "";
+  document.getElementById("sheet").innerHTML = `
+    <div class="mhead"><div class="mtitle">${f.L.icon} ${esc(f.T.t)}</div>
+      <button class="xbtn" onclick="closeHelp()">✕</button></div>
+    <div class="sect"><div class="sh why">🎯 Pourquoi c'est utile</div><div class="sb">${esc(f.T.w||f.T.d)}</div></div>
+    <div class="sect"><div class="sh how">🛠️ Comment faire</div><div class="sb">${esc(f.T.h||"Décris simplement ce que tu veux à Claude — il te guidera.")}</div></div>
+    ${f.T.p?`<div class="sect"><span class="pbtn" onclick="copyPrompt(this)" data-p="${esc(f.T.p)}">📋 Copier un prompt prêt à l'emploi</span></div>`:""}
+    ${uc?`<div class="sect youbox"><div class="sh you">💼 Pour toi, ${esc(p.prenom||"")}${p.metier?" ("+esc(p.metier)+")":" ("+esc(PROFS[prof]||"")+")"}</div><div class="sb">${esc(uc)}</div></div>`:""}
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" onclick="toggleTask('${k}');closeHelp()">${state.done[k]?"Décocher":"✓ C'est fait !"}</button>
+      <button class="btn" onclick="closeHelp()">Fermer</button>
+    </div>`;
+  document.getElementById("modal").classList.add("show");
+};
+window.closeHelp = () => document.getElementById("modal").classList.remove("show");
+
+window.toggleLevel = id => { state.open[id]=!state.open[id]; save(); renderMain(); };
+
+window.toggleTask = k => {
+  const before = stats();
+  const t = todayStr();
+  if(state.done[k]) delete state.done[k];
+  else { state.done[k]=Date.now(); state.days[t]=(state.days[t]||0)+1; }
+  const ch = state.challenges[t]||[];
+  if(ch.length && ch.every(x=>state.done[x]) && !state.bonusDays[t]){
+    state.bonusDays[t]=true;
+    save(); renderMain();
+    toast("🎯 Défi du jour réussi ! +25 XP bonus");
+    return;
+  }
+  save();
+  const after = stats();
+  renderMain();
+  if(after.doneCount>before.doneCount){
+    const lid = k.split(":")[0];
+    if(after.levelDone[lid] && !before.levelDone[lid]){
+      const L = LEVELS.find(x=>x.id===lid);
+      toast("🎉 Niveau terminé : "+L.title+" !");
+    } else if(after.doneCount===after.total){
+      toast("👑 100 % — Maître Claude !");
+    } else {
+      toast("+"+(after.xp-before.xp)+" XP ✨");
+    }
+  }
+};
+
+window.copyPrompt = el => {
+  const txt = el.dataset.p;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast("Prompt copié 📋")).catch(()=>fallbackCopy(txt));
+  } else fallbackCopy(txt);
+};
+function fallbackCopy(txt){
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("Prompt copié 📋"); }catch(e){ toast("Copie impossible ❌"); }
+  ta.remove();
+}
+
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2400);
+}
+
+window.snoozeBackup = () => { state.backupSnooze = todayStr(); save(); renderMain(); };
+
+window.exportProgress = () => {
+  const json = JSON.stringify(state,null,2);
+  const fname = "james-academy-"+((state.profile&&state.profile.prenom)||"progression").toLowerCase()+".json";
+  const blob = new Blob([json],{type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fname; a.click();
+  state.lastBackup = Date.now(); save();
+  if(!user) renderMain();
+};
+window.importProgress = ev => {
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const s = JSON.parse(r.result);
+      if(s && s.done){ state = mergeStates(state, s); save(); renderAll(); toast("Progression restaurée ✅"); }
+      else toast("Fichier invalide ❌");
+    }catch(e){ toast("Fichier invalide ❌"); }
+  };
+  r.readAsText(f);
+};
+window.resetProgress = () => {
+  if(confirm("Tout réinitialiser (profil + progression) ?")){
+    const wasGuest = state.guest;
+    state = freshState(); state.guest = wasGuest;
+    save(); renderAll();
+  }
+};
+
+/* ---------- démarrage ---------- */
+async function init(){
+  if(!sb){ renderAll(); return; }
+  try{
+    const {data:{session}} = await sb.auth.getSession();
+    if(session){
+      user = session.user;
+      if(state.ownerId && state.ownerId !== user.id) state = freshState();
+      await pullAndMerge();
+    }
+  }catch(e){}
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
